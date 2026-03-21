@@ -1,1 +1,139 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>バカな投資家が相場を動かすRPG</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>📈 バカ投資家 バカな投資家が相場を動かすRPG</h1><p class="sub">baka-investor</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>バカ投資家RPG</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0a0e1a;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+.container{max-width:600px;margin:0 auto;padding:12px}
+h1{text-align:center;font-size:1.5rem;padding:12px 0;background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:rgba(255,255,255,.06);border-radius:12px;padding:10px;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.stat-label{font-size:.7rem;color:#94a3b8;margin-bottom:2px}
+.stat-value{font-size:1.1rem;font-weight:700}
+.gain{color:#4ade80}.loss{color:#f87171}
+canvas{width:100%;height:180px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.event-box{background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(59,130,246,.15));border:1px solid rgba(139,92,246,.3);border-radius:12px;padding:12px;margin-bottom:12px;min-height:60px;font-size:.85rem;line-height:1.5;transition:all .3s}
+.event-box.good{border-color:rgba(74,222,128,.4);background:linear-gradient(135deg,rgba(74,222,128,.1),rgba(59,130,246,.1))}
+.event-box.bad{border-color:rgba(248,113,113,.4);background:linear-gradient(135deg,rgba(248,113,113,.1),rgba(239,68,68,.1))}
+.stocks{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.stock{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .2s}
+.stock:hover,.stock.selected{border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.08)}
+.stock-name{font-weight:600;font-size:.9rem}
+.stock-price{font-size:.85rem;font-weight:700}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+button{border:none;padding:12px;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+button:active{transform:scale(.95)}
+.btn-buy{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.btn-sell{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.btn-next{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+.portfolio{background:rgba(255,255,255,.04);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,.08)}
+.portfolio h3{font-size:.85rem;color:#94a3b8;margin-bottom:8px}
+.holding{display:flex;justify-content:space-between;font-size:.8rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:#1e293b;border:1px solid rgba(255,255,255,.15);padding:10px 20px;border-radius:10px;font-size:.85rem;transition:transform .4s cubic-bezier(.16,1,.3,1);z-index:99}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style></head><body>
+<div class="container">
+<h1>バカ投資家RPG</h1>
+<div class="stats">
+<div class="stat"><div class="stat-label">所持金</div><div class="stat-value" id="cash">100,000</div></div>
+<div class="stat"><div class="stat-label">総資産</div><div class="stat-value" id="total">100,000</div></div>
+<div class="stat"><div class="stat-label">日数</div><div class="stat-value" id="day">1</div></div>
+</div>
+<canvas id="chart"></canvas>
+<div class="event-box" id="event">ゲーム開始！バカな投資で億万長者を目指せ！</div>
+<div class="stocks" id="stockList"></div>
+<div class="actions">
+<button class="btn-buy" onclick="buy()">買う</button>
+<button class="btn-sell" onclick="sell()">売る</button>
+<button class="btn-next" onclick="nextDay()">次の日へ</button>
+</div>
+<div class="portfolio"><h3>ポートフォリオ</h3><div id="holdings"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const stocks=[
+  {name:'バカテック',emoji:'🤪',price:500,history:[500]},
+  {name:'ネコ通貨',emoji:'🐱',price:200,history:[200]},
+  {name:'タコ焼き産業',emoji:'🐙',price:1000,history:[1000]},
+  {name:'月面不動産',emoji:'🌙',price:3000,history:[3000]},
+  {name:'AI占い',emoji:'🔮',price:800,history:[800]}
+];
+const events=[
+  {text:'速報：猫がキーボードで株を買い占める！ネコ通貨が急騰！',target:1,mult:1.5,type:'good'},
+  {text:'バカテックのCEOが記者会見で踊り出す。株価は...上がった！',target:0,mult:1.3,type:'good'},
+  {text:'タコ焼き産業、宇宙進出計画を発表！',target:2,mult:1.4,type:'good'},
+  {text:'月面不動産にゴジラ出現。物件価値が暴落...',target:3,mult:0.5,type:'bad'},
+  {text:'AI占い「明日は雨」→晴れ。信頼度ガタ落ち',target:4,mult:0.6,type:'bad'},
+  {text:'全市場パニック！理由：誰かがくしゃみした',target:-1,mult:0.8,type:'bad'},
+  {text:'謎の億万長者が全銘柄を爆買い！全体上昇！',target:-1,mult:1.3,type:'good'},
+  {text:'バカテック、AIで天気予報するタコを開発！',target:0,mult:1.6,type:'good'},
+  {text:'ネコ通貨のマスコット猫が逃走。株価下落...',target:1,mult:0.6,type:'bad'},
+  {text:'月面不動産、火星にも拡大！投資家殺到！',target:3,mult:1.8,type:'good'},
+  {text:'政府がバカ税を導入。全市場やや下落',target:-1,mult:0.85,type:'bad'},
+  {text:'タコ焼き産業の秘伝ソースが流出！大暴落！',target:2,mult:0.5,type:'bad'},
+];
+let cash=100000,day=1,selected=0,holdings={};
+const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.scale(2,2)}
+resize();window.addEventListener('resize',resize);
+function render(){
+  document.getElementById('cash').textContent=cash.toLocaleString();
+  let totalVal=cash;
+  for(let k in holdings)totalVal+=holdings[k]*stocks[k].price;
+  const el=document.getElementById('total');
+  el.textContent=totalVal.toLocaleString();
+  el.className='stat-value '+(totalVal>=100000?'gain':'loss');
+  document.getElementById('day').textContent=day;
+  const sl=document.getElementById('stockList');
+  sl.innerHTML=stocks.map((s,i)=>{
+    const ch=s.history.length>1?((s.price-s.history[s.history.length-2])/s.history[s.history.length-2]*100).toFixed(1):0;
+    const cls=i===selected?'stock selected':'stock';
+    return`<div class="${cls}" onclick="selected=${i};render()"><div><span>${s.emoji} </span><span class="stock-name">${s.name}</span></div><div><span class="stock-price ${ch>=0?'gain':'loss'}">${s.price.toLocaleString()}円 (${ch>=0?'+':''}${ch}%)</span></div></div>`;
+  }).join('');
+  const h=document.getElementById('holdings');
+  const entries=Object.entries(holdings).filter(([,v])=>v>0);
+  h.innerHTML=entries.length?entries.map(([k,v])=>`<div class="holding"><span>${stocks[k].emoji} ${stocks[k].name} x${v}</span><span>${(v*stocks[k].price).toLocaleString()}円</span></div>`).join(''):'<div style="color:#64748b;font-size:.8rem">まだ何も持っていません</div>';
+  drawChart();
+}
+function drawChart(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  const s=stocks[selected],hist=s.history;
+  if(hist.length<2)return;
+  const min=Math.min(...hist)*.9,max=Math.max(...hist)*1.1,range=max-min||1;
+  ctx.strokeStyle='rgba(56,189,248,.8)';ctx.lineWidth=2;ctx.beginPath();
+  hist.forEach((v,i)=>{
+    const x=(i/(hist.length-1))*(w-20)+10,y=h-((v-min)/range)*(h-20)-10;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  const grad=ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(56,189,248,.15)');grad.addColorStop(1,'rgba(56,189,248,0)');
+  ctx.lineTo(w-10,h-10);ctx.lineTo(10,h-10);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function buy(){
+  const s=stocks[selected];
+  if(cash<s.price){toast('お金が足りない！');return}
+  cash-=s.price;holdings[selected]=(holdings[selected]||0)+1;
+  toast(`${s.name}を1株購入！`);render();
+}
+function sell(){
+  if(!holdings[selected]||holdings[selected]<=0){toast('持ってないよ！');return}
+  const s=stocks[selected];cash+=s.price;holdings[selected]--;
+  toast(`${s.name}を1株売却！`);render();
+}
+function nextDay(){
+  day++;
+  const ev=events[Math.floor(Math.random()*events.length)];
+  const ebox=document.getElementById('event');
+  ebox.textContent=ev.text;ebox.className='event-box '+ev.type;
+  stocks.forEach((s,i)=>{
+    let mult=1+(Math.random()-.5)*.2;
+    if(ev.target===-1||ev.target===i)mult*=ev.mult;
+    s.price=Math.max(10,Math.round(s.price*mult));
+    s.history.push(s.price);
+    if(s.history.length>30)s.history.shift();
+  });
+  render();
+}
+render();
+</script></body></html>
