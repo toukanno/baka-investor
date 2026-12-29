@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結するバカ投資家RPGアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/baka-investor/
+
+## ライセンス
+
+[MIT License](LICENSE)
